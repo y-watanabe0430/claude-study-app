@@ -14,6 +14,9 @@ const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const domains = readJson('translations/ja/domains.json');
 // 正解の訂正(根拠つき)。原本の解答欄が原本自身の他の記述と矛盾する問題だけに適用する
 const overrides = existsSync('translations/answer-overrides.json') ? readJson('translations/answer-overrides.json') : {};
+// 試験ガイドの改訂に合わせた分野名の付け替え { [exam]: { domains: {旧: 新}, questions: {問題ID: 新} } }。
+// 分野名が変わった問題は内容が変わるので revision を1つ上げる
+const domainRemap = existsSync('translations/domain-remap.json') ? readJson('translations/domain-remap.json') : {};
 const hasJa = (s) => /[぀-ヿ一-鿿]/.test(s ?? '');
 
 function loadTranslations(exam) {
@@ -107,8 +110,19 @@ for (const exam of EXAMS) {
     }
     R.translationStatus[translationStatus] = (R.translationStatus[translationStatus] ?? 0) + 1;
 
+    let revision = overrides[qid]?.revision ?? 1;
+    const remap = domainRemap[exam];
+    const newDomain = remap?.questions?.[qid] ?? remap?.domains?.[domainJa];
+    if (remap && !newDomain) reasons.push(`分野「${domainJa}」の付け替え先が未定義`);
+    if (newDomain && newDomain !== domainJa) {
+      notes.push(`分野を試験ガイドの改訂に合わせて付け替え（旧：${domainJa}）`);
+      domainJa = newDomain;
+      revision += 1;
+      R.domainRemapped = (R.domainRemapped ?? 0) + 1;
+    }
+
     const q = {
-      id: qid, revision: overrides[qid]?.revision ?? 1, exam, type: 'single', domainJa, status: 'ready', translationStatus,
+      id: qid, revision, exam, type: 'single', domainJa, status: 'ready', translationStatus,
       ja: { stem: ja.s, explanation: ja.e },
       source: { sourceId: rec.source, originalId: rec.id, originalNumber: rec.originalNumber, url: rec.url || undefined, savedAt: rec.savedAt || undefined, sheetRow: rec.sheetRow, pdfPages: rec.source === 'matthew' ? rec.pdfPages : undefined },
       correctAnswer: {}, assets: [], reviewNotes: notes, duplicateGroupId: null,
