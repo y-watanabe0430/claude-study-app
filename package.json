@@ -16,7 +16,10 @@
     "extract:sources": "node scripts/extract-sources.mjs",
     "check:translations": "node scripts/check-translations.mjs CCDV-F && node scripts/check-translations.mjs CCAO-F && node scripts/check-translations.mjs CCAR-P && node scripts/check-translations.mjs CCAR-F",
     "build:packs": "node scripts/build-packs.mjs && node scripts/write-report.mjs",
-    "review:letters": "node scripts/check-letters.mjs"
+    "review:letters": "node scripts/check-letters.mjs",
+    "verification:export": "node scripts/export-verification-input.mjs",
+    "verification:validate": "node scripts/validate-verification.mjs",
+    "build:ccdvp": "node scripts/build-ccdvp.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.3",

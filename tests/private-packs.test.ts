@@ -7,11 +7,14 @@ import { exportBackup, restoreBackup } from '../src/core/backup';
 import { StudyDb } from '../src/core/db';
 import { grade, isSubmittable } from '../src/core/grading';
 import { createSession } from '../src/core/session';
-import { EXAMS, type Exam, type Question, type QuestionPack } from '../src/core/types';
+import type { Question, QuestionPack } from '../src/core/types';
 import { validatePack } from '../src/core/validate';
 import { readPackZip } from '../src/core/zip';
 
 const DIR = 'dist-private';
+// 旧教材472問の対象は4資格 (CCDV-P はオリジナル問題の別パックで、build-ccdvp.mjs 側で検証する)
+const EXAMS = ['CCDV-F', 'CCAO-F', 'CCAR-P', 'CCAR-F'] as const;
+type Exam = (typeof EXAMS)[number];
 const present = EXAMS.every((e) => existsSync(`${DIR}/${e}.pack.zip`)) && existsSync(`${DIR}/ALL.pack.zip`);
 const EXPECTED: Record<Exam, number> = { 'CCDV-F': 106, 'CCAO-F': 120, 'CCAR-P': 126, 'CCAR-F': 120 };
 

@@ -1,7 +1,8 @@
-export const EXAMS = ['CCDV-F', 'CCAO-F', 'CCAR-P', 'CCAR-F'] as const;
+export const EXAMS = ['CCDV-F', 'CCDV-P', 'CCAO-F', 'CCAR-P', 'CCAR-F'] as const;
 export type Exam = (typeof EXAMS)[number];
 export const EXAM_NAMES: Record<Exam, string> = {
   'CCDV-F': '開発者・基礎',
+  'CCDV-P': '開発者・上級',
   'CCAO-F': 'アソシエイト・基礎',
   'CCAR-P': 'アーキテクト・上級',
   'CCAR-F': 'アーキテクト・基礎',

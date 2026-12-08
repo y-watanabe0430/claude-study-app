@@ -72,6 +72,7 @@
         "exam": {
           "enum": [
             "CCDV-F",
+            "CCDV-P",
             "CCAO-F",
             "CCAR-P",
             "CCAR-F"

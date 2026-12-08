@@ -1,6 +1,6 @@
 # Claude資格 個人用問題集アプリ (claude-study-app)
 
-CCDV-F / CCAO-F / CCAR-P / CCAR-F の日本語問題を解き、解説・誤答復習・履歴・メモを端末内に残す静的Webアプリです。サーバー・有料DB・外部AI APIは使いません。
+CCDV-F / CCDV-P / CCAO-F / CCAR-P / CCAR-F の日本語問題を解き、解説・誤答復習・履歴・メモを端末内に残す静的Webアプリです。サーバー・有料DB・外部AI APIは使いません。
 
 - 状態: アプリ本体は実装・検証済み。元教材472問の変換・日本語化も完了し、ローカルの非公開パックを作成済み([docs/IMPORT_REPORT.md](docs/IMPORT_REPORT.md)、[docs/INPUT_AUDIT.md](docs/INPUT_AUDIT.md))。
 - **公開リポジトリと公開サイトに入るのはアプリ本体とオリジナルのサンプル4問 (`public/sample-pack.ja.json`) だけです。** 元教材(`inputs_private/`)・翻訳(`translations/`)・変換後の問題パック(`dist-private/`)は `.gitignore` 済みで、公開ビルドにも入りません(`npm run verify:dist` が検査)。
@@ -73,6 +73,10 @@ GitHub Free の GitHub Pages は**公開リポジトリ**が前提で、サイ�
 4. 公開URLは `https://<ユーザー名>.github.io/<リポジトリ名>/`。Viteの `base: './'`、hashルーティング、相対アセットなので、サブパスでも直接URL・再読み込みが動きます。
 
 PWA: 初回読み込み後は静的アプリがキャッシュされ、取り込み済みの問題でオフライン学習できます。新版があると画面上部に通知が出て、利用者の操作で適用します(履歴は消えません)。
+
+## CCDV-P のオリジナル練習問題
+
+公式試験ガイド v1.0 の分野と配点に沿って AI が作成した70問(非公式。人による確認は未実施)。原稿は `translations/ccdv-p/`、`npm run build:ccdvp` で `dist-private/CCDV-P.pack.json` を作る(どちらも Git 管理外)。
 
 ## ディレクトリ
 
