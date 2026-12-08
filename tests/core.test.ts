@@ -6,6 +6,7 @@ import { ImportConflictError, StudyDb } from '../src/core/db';
 import { grade, isSubmittable, summarize } from '../src/core/grading';
 import { canShuffle, createSession, isExpired, makeDisplayOrder, remainingMs } from '../src/core/session';
 import { nextSrs } from '../src/core/srs';
+import { sourceOptions } from '../src/core/stats';
 import type { Question, QuestionPack } from '../src/core/types';
 import { mulberry32 } from '../src/core/util';
 import { validatePack } from '../src/core/validate';
@@ -114,6 +115,16 @@ describe('出題とタイマー', () => {
   it('練習には時間制限が付かない', () => {
     const s = createSession(sample().questions, { exam: 'mixed', mode: 'practice', shuffleChoices: false, shuffleQuestions: false, limitMinutes: 10, count: 4 });
     expect(s.deadline).toBeNull();
+  });
+});
+
+describe('教材(出典)の選択肢', () => {
+  it('出典ごとに件数をまとめ、知らない出典は ID を表示名にする', () => {
+    const q = (sourceId: string) => ({ source: { sourceId, originalId: '1' } }) as Question;
+    expect(sourceOptions([q('external-202612'), q('x'), q('external-202612')])).toEqual([
+      { id: 'external-202612', label: '外部練習問題 (2026-12新版向け)', count: 2 },
+      { id: 'x', label: 'x', count: 1 },
+    ]);
   });
 });
 

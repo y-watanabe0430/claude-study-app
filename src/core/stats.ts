@@ -55,6 +55,21 @@ export function filterPool<T extends Question>(
   });
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  matthew: 'Matthew版 (英語教材の翻訳)',
+  minorun: 'みのるん版',
+  'external-202612': '外部練習問題 (2026-12新版向け)',
+  'claude-original': 'AI作成オリジナル',
+  'handoff-original': '動作確認用サンプル',
+};
+
+/** 教材(出典)ごとの問題数。表示名を知らない出典は ID のまま出す */
+export function sourceOptions(qs: Question[]): { id: string; label: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const q of qs) counts.set(q.source.sourceId, (counts.get(q.source.sourceId) ?? 0) + 1);
+  return [...counts].map(([id, count]) => ({ id, label: SOURCE_LABELS[id] ?? id, count }));
+}
+
 /** duplicateGroupId が同じ問題からは1問だけ出す (分野成績の水増し防止) */
 export function onePerGroup<T extends Question>(qs: T[]): T[] {
   const seen = new Set<string>();

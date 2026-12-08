@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { questionStats, filterPool, onePerGroup, FILTER_LABELS, type Filter } from '../core/stats';
+import { questionStats, filterPool, onePerGroup, sourceOptions, FILTER_LABELS, type Filter } from '../core/stats';
 import { createSession } from '../core/session';
 import { EXAMS, EXAM_NAMES, type Exam, type Mode } from '../core/types';
 import { fmtJst } from '../core/util';
@@ -121,17 +121,20 @@ export function Setup({ query }: { query: URLSearchParams }) {
   const [shuffleChoices, setSC] = useState(true);
   const [shuffleQuestions, setSQ] = useState(true);
   const [limit, setLimit] = useState(15);
-  const [mixSources, setMix] = useState(true);
+  const [source, setSource] = useState('all');
   const [dedupe, setDedupe] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const stats = useMemo(() => questionStats(answers), [answers]);
+  const inExam = useMemo(() => questions.filter((q) => q.status === 'ready' && (exam === 'mixed' || q.exam === exam)), [questions, exam]);
+  const sources = useMemo(() => sourceOptions(inExam), [inExam]);
+  // 資格を切り替えて選んでいた教材が無くなったら「すべて」に戻す
+  const activeSource = sources.some((s) => s.id === source) ? source : 'all';
   const pool = useMemo(() => {
-    let qs = questions.filter((q) => q.status === 'ready' && (exam === 'mixed' || q.exam === exam));
+    let qs = activeSource === 'all' ? inExam : inExam.filter((q) => q.source.sourceId === activeSource);
     qs = filterPool(qs, filter, stats, progress);
-    if (!mixSources) qs = qs.filter((q) => q.source.sourceId === (qs[0]?.source.sourceId ?? ''));
     return dedupe ? onePerGroup(qs) : qs;
-  }, [questions, exam, filter, stats, progress, mixSources, dedupe]);
+  }, [inExam, activeSource, filter, stats, progress, dedupe]);
 
   const start = async () => {
     setBusy(true);
@@ -148,13 +151,13 @@ export function Setup({ query }: { query: URLSearchParams }) {
     <form onSubmit={(e) => { e.preventDefault(); void start(); }} className="form" noValidate>
       <h2>学習設定</h2>
       <label>資格<select value={exam} onChange={(e) => setExam(e.target.value as Exam | 'mixed')}><option value="mixed">混在 (すべて)</option>{EXAMS.map((e) => <option key={e} value={e}>{e} {EXAM_NAMES[e]}</option>)}</select></label>
+      <label>教材<select value={activeSource} onChange={(e) => setSource(e.target.value)}><option value="all">すべての教材 ({inExam.length}問)</option>{sources.map((s) => <option key={s.id} value={s.id}>{s.label} ({s.count}問)</option>)}</select></label>
       <label>モード<select value={mode} onChange={(e) => setMode(e.target.value as Mode)}><option value="practice">練習 (1問ごとに解説)</option><option value="mock">模擬 (提出まで正解を隠す・時間制限)</option></select></label>
       <label>出題対象<select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>{(Object.keys(FILTER_LABELS) as Filter[]).map((f) => <option key={f} value={f}>{FILTER_LABELS[f]}</option>)}</select></label>
       <label>問題数 (最大 {pool.length})<input type="number" min={1} max={Math.max(1, pool.length)} value={count} onChange={(e) => setCount(Math.max(1, Number(e.target.value) || 1))} /></label>
       {mode === 'mock' && <label>制限時間 (分)<input type="number" min={1} max={300} value={limit} onChange={(e) => setLimit(Math.max(1, Number(e.target.value) || 1))} /></label>}
       <label className="inline"><input type="checkbox" checked={shuffleQuestions} onChange={(e) => setSQ(e.target.checked)} /> 問題の順番をシャッフル</label>
       <label className="inline"><input type="checkbox" checked={shuffleChoices} onChange={(e) => setSC(e.target.checked)} /> 選択肢の順番をシャッフル</label>
-      <label className="inline"><input type="checkbox" checked={mixSources} onChange={(e) => setMix(e.target.checked)} /> 複数の教材(出典)を混在させる</label>
       <label className="inline"><input type="checkbox" checked={dedupe} onChange={(e) => setDedupe(e.target.checked)} /> 類似問題グループから1問ずつ出す</label>
       {pool.length === 0 && <p className="warn">この条件で出題できる問題がありません。{questions.length === 0 && <a href="#/">問題を取り込んでください</a>}</p>}
       <button className="btn primary wide" type="submit" disabled={busy || pool.length === 0}>開始する ({Math.min(count, pool.length)}問)</button>
