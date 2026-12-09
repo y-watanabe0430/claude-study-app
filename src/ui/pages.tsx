@@ -112,6 +112,35 @@ export function Manage() {
   );
 }
 
+/**
+ * 数値の入力欄。入力中は空欄や途中の値を許し（「20」と打つために一度消せる）、
+ * 欄を離れたときに min〜max へ収める。有効な整数を打つたびに onChange へ渡す。
+ */
+function NumberInput({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (n: number) => void }) {
+  const [text, setText] = useState(String(value));
+  // ボタンなど外から値が変わったときは、同じ描画のうちに表示を合わせる
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    if (Number(text) !== value) setText(String(value));
+  }
+  const commit = () => {
+    const n = Number.parseInt(text, 10);
+    const v = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : value;
+    setText(String(v));
+    if (v !== value) onChange(v);
+  };
+  return (
+    <input type="number" inputMode="numeric" min={min} max={max} value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = Number.parseInt(e.target.value, 10);
+        if (Number.isFinite(n) && n >= min) onChange(n);
+      }}
+      onBlur={commit} />
+  );
+}
+
 export function Setup({ query }: { query: URLSearchParams }) {
   const { db, questions, progress, answers, reload, toast } = useApp();
   const [exam, setExam] = useState<Exam | 'mixed'>((query.get('exam') as Exam) || 'mixed');
@@ -154,8 +183,12 @@ export function Setup({ query }: { query: URLSearchParams }) {
       <label>教材<select value={activeSource} onChange={(e) => setSource(e.target.value)}><option value="all">すべての教材 ({inExam.length}問)</option>{sources.map((s) => <option key={s.id} value={s.id}>{s.label} ({s.count}問)</option>)}</select></label>
       <label>モード<select value={mode} onChange={(e) => setMode(e.target.value as Mode)}><option value="practice">練習 (1問ごとに解説)</option><option value="mock">模擬 (提出まで正解を隠す・時間制限)</option></select></label>
       <label>出題対象<select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>{(Object.keys(FILTER_LABELS) as Filter[]).map((f) => <option key={f} value={f}>{FILTER_LABELS[f]}</option>)}</select></label>
-      <label>問題数 (最大 {pool.length})<input type="number" min={1} max={Math.max(1, pool.length)} value={count} onChange={(e) => setCount(Math.max(1, Number(e.target.value) || 1))} /></label>
-      {mode === 'mock' && <label>制限時間 (分)<input type="number" min={1} max={300} value={limit} onChange={(e) => setLimit(Math.max(1, Number(e.target.value) || 1))} /></label>}
+      <label>問題数 (最大 {pool.length})<NumberInput value={count} min={1} max={Math.max(1, pool.length)} onChange={setCount} /></label>
+      <div className="presets" role="group" aria-label="問題数をすぐ選ぶ">
+        {[10, 20, 30].map((n) => <button key={n} type="button" className="btn" disabled={pool.length < n} aria-pressed={count === n} onClick={() => setCount(n)}>{n}問</button>)}
+        <button type="button" className="btn" disabled={pool.length === 0} aria-pressed={count === pool.length} onClick={() => setCount(pool.length)}>全問 ({pool.length})</button>
+      </div>
+      {mode === 'mock' && <label>制限時間 (分)<NumberInput value={limit} min={1} max={300} onChange={setLimit} /></label>}
       <label className="inline"><input type="checkbox" checked={shuffleQuestions} onChange={(e) => setSQ(e.target.checked)} /> 問題の順番をシャッフル</label>
       <label className="inline"><input type="checkbox" checked={shuffleChoices} onChange={(e) => setSC(e.target.checked)} /> 選択肢の順番をシャッフル</label>
       <label className="inline"><input type="checkbox" checked={dedupe} onChange={(e) => setDedupe(e.target.checked)} /> 類似問題グループから1問ずつ出す</label>

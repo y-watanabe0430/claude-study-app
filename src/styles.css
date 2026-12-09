@@ -77,6 +77,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; 
 
 .form label, .panel label { display: block; margin: 12px 0; font-weight: 600; }
 label.inline { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; } label.inline input { width: 22px; height: 22px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; } .presets .btn[aria-pressed='true'] { background: var(--brand); color: var(--brand-fg); }
 .filters { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .hist { list-style: none; padding: 0; } .hist li a { display: block; padding: 12px 8px; min-height: 44px; border-bottom: 1px solid var(--line); }
 .qcard { margin: 8px 0; } .qcard summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
